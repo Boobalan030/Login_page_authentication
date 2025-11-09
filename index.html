@@ -1,0 +1,2780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Portfolio - Authentication</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #61dafb;
+            --primary-dark: #21a1f1;
+            --secondary-color: #282c34;
+            --accent-color: #ff6b6b;
+            --success-color: #4ecdc4;
+            --warning-color: #ffd166;
+            --text-primary: #333333;
+            --text-secondary: #6c757d;
+            --text-light: #f8f9fa;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-dark: #1a1d23;
+            --border-color: #e9ecef;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+            --shadow-xl: 0 20px 40px rgba(0,0,0,0.15);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text-primary);
+            background-color: var(--bg-secondary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Authentication Section */
+        .auth-container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .auth-left {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-left::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="none"/><path d="M0,0 L100,100 M100,0 L0,100" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></svg>');
+            opacity: 0.1;
+            animation: float 20s linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .auth-left-content {
+            text-align: center;
+            color: white;
+            z-index: 2;
+            padding: 2rem;
+            max-width: 500px;
+        }
+
+        .auth-left-content h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .auth-left-content p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .auth-left-image {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            margin-top: 2rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .auth-right {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background-color: var(--bg-primary);
+        }
+
+        .auth-form-container {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .auth-form {
+            background-color: var(--bg-primary);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        /* Different sizes for login and signup forms */
+        #loginForm {
+            max-height: 70vh;
+        }
+
+        #signupForm {
+            max-height: 85vh;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 0.75rem;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+        }
+
+        .auth-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(97, 218, 251, 0.2);
+        }
+
+        .form-input.error {
+            border-color: var(--accent-color);
+        }
+
+        .form-error {
+            color: var(--accent-color);
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .form-error.show {
+            display: block;
+        }
+
+        .form-input-group {
+            position: relative;
+        }
+
+        .form-input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .form-input-group .form-input {
+            padding-left: 2.5rem;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .form-checkbox {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .form-checkbox input {
+            margin-right: 0.5rem;
+        }
+
+        .password-strength {
+            margin-top: 0.25rem;
+            height: 3px;
+            background-color: var(--border-color);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .password-strength-meter {
+            height: 100%;
+            width: 0;
+            transition: width 0.3s ease;
+        }
+
+        .password-strength-meter.weak {
+            width: 33%;
+            background-color: var(--accent-color);
+        }
+
+        .password-strength-meter.medium {
+            width: 66%;
+            background-color: var(--warning-color);
+        }
+
+        .password-strength-meter.strong {
+            width: 100%;
+            background-color: var(--success-color);
+        }
+
+        .password-strength-text {
+            font-size: 0.7rem;
+            margin-top: 0.2rem;
+            color: var(--text-secondary);
+        }
+
+        /* Profile Photo Upload - More Compact */
+        .profile-photo-upload {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.2rem;
+            gap: 1rem;
+        }
+
+        .profile-photo-preview {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background-color: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid var(--primary-color);
+            flex-shrink: 0;
+        }
+
+        .profile-photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-photo-preview i {
+            font-size: 1.8rem;
+            color: var(--text-secondary);
+        }
+
+        .profile-photo-upload-btn {
+            background-color: var(--primary-color);
+            color: var(--bg-dark);
+            border: none;
+            border-radius: 6px;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.85rem;
+            flex-grow: 1;
+        }
+
+        .profile-photo-upload-btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .profile-photo-input {
+            display: none;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--bg-dark);
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            width: 100%;
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(97, 218, 251, 0.1);
+        }
+
+        .form-divider {
+            display: flex;
+            align-items: center;
+            margin: 1rem 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .form-divider::before,
+        .form-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background-color: var(--border-color);
+        }
+
+        .form-divider span {
+            padding: 0 0.75rem;
+        }
+
+        .social-login {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .social-login-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.6rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--bg-primary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .social-login-btn:hover {
+            background-color: var(--bg-secondary);
+            transform: translateY(-2px);
+        }
+
+        .social-login-btn i {
+            margin-right: 0.4rem;
+        }
+
+        .form-footer {
+            text-align: center;
+            margin-top: 1rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .form-footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Success Screen */
+        .success-container {
+            display: none;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .success-container::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="none"/><path d="M0,0 L100,100 M100,0 L0,100" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></svg>');
+            opacity: 0.1;
+            animation: float 20s linear infinite;
+        }
+
+        .success-content {
+            text-align: center;
+            color: white;
+            z-index: 2;
+            padding: 2rem;
+            max-width: 500px;
+        }
+
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            font-size: 3rem;
+        }
+
+        .success-content h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .success-content p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: white;
+            border-radius: 3px;
+            width: 0%;
+            animation: fillProgress 3s ease-in-out forwards;
+        }
+
+        @keyframes fillProgress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* Portfolio Section */
+        .portfolio-container {
+            display: none;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: rgba(26, 29, 35, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 1rem 0;
+            transition: var(--transition);
+        }
+
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar-brand i {
+            margin-right: 0.5rem;
+        }
+
+        .navbar-menu {
+            display: flex;
+            list-style: none;
+        }
+
+        .navbar-menu li {
+            margin-left: 2rem;
+        }
+
+        .navbar-menu a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .navbar-menu a:hover {
+            color: var(--primary-color);
+        }
+
+        .navbar-menu a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--primary-color);
+            transition: var(--transition);
+        }
+
+        .navbar-menu a:hover::after {
+            width: 100%;
+        }
+
+        .navbar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* User Profile in Navbar */
+        .user-profile {
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid var(--primary-color);
+            cursor: pointer;
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .user-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: var(--bg-dark);
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            padding: 0.5rem 0;
+            min-width: 200px;
+            display: none;
+            z-index: 1001;
+        }
+
+        .user-dropdown.show {
+            display: block;
+        }
+
+        .user-dropdown-item {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .user-dropdown-item:hover {
+            background-color: rgba(97, 218, 251, 0.1);
+            color: var(--primary-color);
+        }
+
+        .user-dropdown-item i {
+            margin-right: 0.5rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 8rem 0 4rem;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #3b4b50 100%);
+            color: var(--text-light);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://png.pngtree.com/background/20220714/original/pngtree-blue-pastel-background-with-leaves-ornament-picture-image_1603840.jpg');
+            opacity: 0.5;
+        }
+
+        .hero-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .hero-content h1 span {
+            color: var(--primary-color);
+        }
+
+        .hero-content p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-hero {
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+
+        .btn-primary-hero {
+            background-color: var(--primary-color);
+            color: var(--bg-dark);
+        }
+
+        .btn-outline-hero {
+            background-color: transparent;
+            color: var(--text-light);
+            border: 2px solid var(--text-light);
+        }
+
+        .btn-outline-hero:hover {
+            background-color: var(--text-light);
+            color: var(--bg-dark);
+        }
+
+        .hero-image {
+            position: relative;
+        }
+
+        .hero-image-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .hero-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hero-image-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(97, 218, 251, 0.2) 0%, rgba(26, 29, 35, 0.8) 100%);
+        }
+
+        /* About Section */
+        .about {
+            padding: 5rem 0;
+            background-color: var(--bg-primary);
+        }
+
+        .section-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background-color: var(--primary-color);
+            border-radius: 2px;
+        }
+
+        .section-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .about-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+        }
+
+        .about-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .about-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .info-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: rgba(97, 218, 251, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            color: var(--primary-color);
+        }
+
+        .info-text h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .info-text p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .about-image {
+            position: relative;
+        }
+
+        .about-image-container {
+            width: 100%;
+            height: 500px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .about-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Skills Section */
+        .skills {
+            padding: 5rem 0;
+            background-color: var(--bg-secondary);
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .skill-card {
+            background-color: var(--bg-primary);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+
+        .skill-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .skill-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            background-color: rgba(97, 218, 251, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+
+        .skill-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .skill-description {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .skill-tag {
+            padding: 0.25rem 0.75rem;
+            background-color: rgba(97, 218, 251, 0.1);
+            color: var(--primary-color);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* Projects Section */
+        .projects {
+            padding: 5rem 0;
+            background-color: var(--bg-primary);
+        }
+
+        .project-filters {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1.5rem;
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background-color: var(--primary-color);
+            color: var(--bg-dark);
+            border-color: var(--primary-color);
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .project-card {
+            background-color: var(--bg-primary);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+        }
+
+        .project-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .project-image {
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .project-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .project-card:hover .project-image img {
+            transform: scale(1.05);
+        }
+
+        .project-content {
+            padding: 1.5rem;
+        }
+
+        .project-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .project-description {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .project-tech {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .tech-tag {
+            padding: 0.25rem 0.75rem;
+            background-color: rgba(97, 218, 251, 0.1);
+            color: var(--primary-color);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .project-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .project-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .project-link i {
+            margin-left: 0.25rem;
+        }
+
+        .project-link:hover {
+            color: var(--primary-dark);
+        }
+
+        /* Contact Section */
+        .contact {
+            padding: 5rem 0;
+            background-color: var(--bg-secondary);
+        }
+
+        .contact-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .contact-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: rgba(97, 218, 251, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            color: var(--primary-color);
+        }
+
+        .contact-text h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .contact-text p {
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .contact-form {
+            background-color: var(--bg-primary);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 120px;
+            transition: var(--transition);
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(97, 218, 251, 0.2);
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            padding: 3rem 0 1rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-column h4 {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+
+        .footer-column h4::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background-color: var(--primary-color);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-color);
+            padding-left: 5px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+
+        .social-link:hover {
+            background-color: var(--primary-color);
+            color: var(--bg-dark);
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Edit Profile Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            overflow-y: auto;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--bg-primary);
+            border-radius: 16px;
+            box-shadow: var(--shadow-xl);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--accent-color);
+        }
+
+        .edit-profile-photo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .edit-profile-photo-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background-color: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .edit-profile-photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .edit-profile-photo-preview i {
+            font-size: 3rem;
+            color: var(--text-secondary);
+        }
+
+        .edit-profile-photo-upload-btn {
+            background-color: var(--primary-color);
+            color: var(--bg-dark);
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .edit-profile-photo-upload-btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .edit-profile-photo-input {
+            display: none;
+        }
+
+        .edit-profile-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .edit-profile-form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .edit-profile-form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .edit-profile-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .edit-profile-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .edit-profile-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(97, 218, 251, 0.2);
+        }
+
+        .edit-profile-textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 120px;
+            transition: var(--transition);
+        }
+
+        .edit-profile-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(97, 218, 251, 0.2);
+        }
+
+        .edit-profile-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn-cancel {
+            background-color: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-cancel:hover {
+            background-color: var(--bg-secondary);
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background-color: var(--bg-primary);
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            max-width: 350px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+        }
+
+        .notification.success .notification-icon {
+            background-color: rgba(78, 205, 196, 0.2);
+            color: var(--success-color);
+        }
+
+        .notification.error .notification-icon {
+            background-color: rgba(255, 107, 107, 0.2);
+            color: var(--accent-color);
+        }
+
+        .notification-content h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-content p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .hero-container {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .about-content {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .contact-content {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .auth-container {
+                flex-direction: column;
+            }
+
+            .auth-form-container {
+                max-width: 90%;
+            }
+
+            .auth-form {
+                padding: 1.5rem;
+                max-height: 80vh;
+            }
+
+            #loginForm {
+                max-height: 65vh;
+            }
+
+            #signupForm {
+                max-height: 80vh;
+            }
+
+            .navbar-menu {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: var(--bg-dark);
+                flex-direction: column;
+                padding: 1rem;
+                box-shadow: var(--shadow-lg);
+            }
+
+            .navbar-menu.active {
+                display: flex;
+            }
+
+            .navbar-menu li {
+                margin: 0.5rem 0;
+            }
+
+            .navbar-toggle {
+                display: block;
+            }
+
+            .hero {
+                padding: 6rem 0 3rem;
+            }
+
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+
+            .hero-content p {
+                font-size: 1rem;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .hero-image-container {
+                height: 300px;
+            }
+
+            .about-image-container {
+                height: 300px;
+            }
+
+            .about-info {
+                grid-template-columns: 1fr;
+            }
+
+            .skills-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .social-links {
+                justify-content: center;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 1.5rem;
+            }
+
+            .edit-profile-form {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .auth-left-content h1 {
+                font-size: 2rem;
+            }
+
+            .profile-photo-upload {
+                flex-direction: column;
+                gap: 0.75rem;
+                align-items: center;
+            }
+
+            .profile-photo-upload-btn {
+                width: 100%;
+            }
+
+            .hero-content h1 {
+                font-size: 1.75rem;
+            }
+
+            .section-title {
+                font-size: 1.75rem;
+            }
+
+            .edit-profile-photo-preview {
+                width: 100px;
+                height: 100px;
+            }
+
+            .edit-profile-photo-preview i {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Authentication Section -->
+    <div class="auth-container" id="authSection">
+        <div class="auth-left">
+            <div class="auth-left-content">
+                <h1>Professional Portfolio</h1>
+                <p>Showcase your web development skills with a stunning portfolio website</p>
+                <img src="https://clippings-me-app.imgix.net/writing-portfolio-guide/writing-portfolio-sharing.png?auto=compress%2Cformat" alt="Portfolio Preview" class="auth-left-image">
+            </div>
+        </div>
+        <div class="auth-right">
+            <div class="auth-form-container">
+                <div class="auth-form">
+                    <div class="auth-tabs">
+                        <div class="auth-tab active" id="loginTab">Login</div>
+                        <div class="auth-tab" id="signupTab">Sign Up</div>
+                    </div>
+                    
+                    <!-- Login Form -->
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label class="form-label" for="loginEmail">Email</label>
+                            <div class="form-input-group">
+                                <i class="fas fa-envelope form-input-icon"></i>
+                                <input type="email" id="loginEmail" class="form-input" placeholder="your@email.com" required>
+                            </div>
+                            <div class="form-error" id="loginEmailError">Please enter a valid email address</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="loginPassword">Password</label>
+                            <div class="form-input-group">
+                                <i class="fas fa-lock form-input-icon"></i>
+                                <input type="password" id="loginPassword" class="form-input" placeholder="•••••••" required>
+                                <i class="fas fa-eye password-toggle" id="toggleLoginPassword"></i>
+                            </div>
+                            <div class="form-error" id="loginPasswordError">Password must be at least 8 characters</div>
+                        </div>
+                        
+                        <div class="form-checkbox">
+                            <input type="checkbox" id="rememberMe">
+                            <label for="rememberMe">Remember me</label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <span id="loginBtnText">Login</span>
+                            <div class="spinner" id="loginSpinner" style="display: none;"></div>
+                        </button>
+                    </form>
+                    
+                    <!-- Sign Up Form -->
+                    <form id="signupForm" style="display: none;">
+                        <div class="profile-photo-upload">
+                            <div class="profile-photo-preview" id="profilePhotoPreview">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <button type="button" class="profile-photo-upload-btn" id="profilePhotoUploadBtn">
+                                <i class="fas fa-camera"></i> Upload Photo
+                            </button>
+                            <input type="file" id="profilePhotoInput" class="profile-photo-input" accept="image/*">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="signupName">Full Name</label>
+                            <div class="form-input-group">
+                                <i class="fas fa-user form-input-icon"></i>
+                                <input type="text" id="signupName" class="form-input" placeholder="John Doe" required>
+                            </div>
+                            <div class="form-error" id="signupNameError">Please enter your full name</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="signupEmail">Email</label>
+                            <div class="form-input-group">
+                                <i class="fas fa-envelope form-input-icon"></i>
+                                <input type="email" id="signupEmail" class="form-input" placeholder="your@email.com" required>
+                            </div>
+                            <div class="form-error" id="signupEmailError">Please enter a valid email address</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="signupPassword">Password</label>
+                            <div class="form-input-group">
+                                <i class="fas fa-lock form-input-icon"></i>
+                                <input type="password" id="signupPassword" class="form-input" placeholder="•••••••" required>
+                                <i class="fas fa-eye password-toggle" id="toggleSignupPassword"></i>
+                            </div>
+                            <div class="password-strength">
+                                <div class="password-strength-meter" id="passwordStrengthMeter"></div>
+                            </div>
+                            <div class="password-strength-text" id="passwordStrengthText">Password strength</div>
+                            <div class="form-error" id="signupPasswordError">Password must be at least 8 characters</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="signupConfirmPassword">Confirm Password</label>
+                            <div class="form-input-group">
+                                <i class="fas fa-lock form-input-icon"></i>
+                                <input type="password" id="signupConfirmPassword" class="form-input" placeholder="•••••••" required>
+                                <i class="fas fa-eye password-toggle" id="toggleConfirmPassword"></i>
+                            </div>
+                            <div class="form-error" id="signupConfirmPasswordError">Passwords do not match</div>
+                        </div>
+                        
+                        <div class="form-checkbox">
+                            <input type="checkbox" id="agreeToTerms" required>
+                            <label for="agreeToTerms">I agree to Terms of Service and Privacy Policy</label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <span id="signupBtnText">Sign Up</span>
+                            <div class="spinner" id="signupSpinner" style="display: none;"></div>
+                        </button>
+                    </form>
+                    
+                    <div class="form-divider">
+                        <span>OR</span>
+                    </div>
+                    
+                    <div class="social-login">
+                        <button class="social-login-btn" id="googleLogin">
+                            <i class="fab fa-google"></i> Google
+                        </button>
+                        <button class="social-login-btn" id="githubLogin">
+                            <i class="fab fa-github"></i> GitHub
+                        </button>
+                    </div>
+                    
+                    <div class="form-footer" id="loginFooter">
+                        Don't have an account? <a href="#" id="showSignup">Sign up</a>
+                    </div>
+                    
+                    <div class="form-footer" id="signupFooter" style="display: none;">
+                        Already have an account? <a href="#" id="showLogin">Log in</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Screen -->
+    <div class="success-container" id="successSection">
+        <div class="success-content">
+            <div class="success-icon">
+                <i class="fas fa-check"></i>
+            </div>
+            <h1>Authentication Successful!</h1>
+            <p>Welcome to your professional portfolio. Redirecting you to your dashboard...</p>
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div class="modal" id="editProfileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Edit Profile</h2>
+                <button class="modal-close" id="closeEditProfile">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="edit-profile-photo">
+                <div class="edit-profile-photo-preview" id="editProfilePhotoPreview">
+                    <i class="fas fa-user"></i>
+                </div>
+                <button type="button" class="edit-profile-photo-upload-btn" id="editProfilePhotoUploadBtn">
+                    <i class="fas fa-camera"></i> Change Photo
+                </button>
+                <input type="file" id="editProfilePhotoInput" class="edit-profile-photo-input" accept="image/*">
+            </div>
+            
+            <form id="editProfileForm">
+                <div class="edit-profile-form-group">
+                    <label class="edit-profile-label" for="editProfileName">Full Name</label>
+                    <input type="text" id="editProfileName" class="edit-profile-input" placeholder="John Doe" required>
+                </div>
+                
+                <div class="edit-profile-form-group">
+                    <label class="edit-profile-label" for="editProfileEmail">Email</label>
+                    <input type="email" id="editProfileEmail" class="edit-profile-input" placeholder="your@email.com" required>
+                </div>
+                
+                <div class="edit-profile-form-group">
+                    <label class="edit-profile-label" for="editProfileBio">Bio</label>
+                    <textarea id="editProfileBio" class="edit-profile-textarea" placeholder="Tell us about yourself..."></textarea>
+                </div>
+                
+                <div class="edit-profile-form-group full-width">
+                    <label class="edit-profile-label" for="editProfilePassword">New Password</label>
+                    <input type="password" id="editProfilePassword" class="edit-profile-input" placeholder="Leave blank to keep current password">
+                </div>
+                
+                <div class="edit-profile-actions">
+                    <button type="button" class="btn btn-cancel" id="cancelEditProfile">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveEditProfile">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Portfolio Section -->
+    <div class="portfolio-container" id="portfolioSection">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="navbar-container">
+                <a href="#" class="navbar-brand">
+                    <i class="fa-solid fa-user-tie fa-beat-fade" style="color: #3fbfde;"></i> Portfolio
+                </a>
+                <ul class="navbar-menu" id="navbarMenu">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#skills">Skills</a></li>
+                    <li><a href="#projects">Projects</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+                <div class="user-profile" id="userProfile">
+                    <div class="user-avatar" id="userAvatar">
+                        <img src="https://picsum.photos/seed/default-avatar/100/100.jpg" alt="User Avatar">
+                    </div>
+                    <div class="user-dropdown" id="userDropdown">
+                        <a href="#" class="user-dropdown-item" id="viewProfile">
+                            <i class="fas fa-user"></i> View Profile
+                        </a>
+                        <a href="#" class="user-dropdown-item" id="editProfileBtn">
+                            <i class="fas fa-edit"></i> Edit Profile
+                        </a>
+                        <a href="#" class="user-dropdown-item" id="settings">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+                        <a href="#" class="user-dropdown-item" id="logoutBtn">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+                <button class="navbar-toggle" id="navbarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="hero" id="home">
+            <div class="hero-container">
+                <div class="hero-content">
+                    <h1>Hi, I'm <span id="heroUserName">John Doe</span></h1>
+                    <p>A passionate web developer creating beautiful and functional web applications</p>
+                    <div class="hero-buttons">
+                        <a href="#projects" class="btn btn-hero btn-primary-hero">View Projects</a>
+                        <a href="#contact" class="btn btn-hero btn-outline-hero">Contact Me</a>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <div class="hero-image-container">
+                        <img id="heroImage" src="https://picsum.photos/seed/developer/600/500.jpg" alt="Developer">
+                        <div class="hero-image-overlay"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section class="about" id="about">
+            <div class="section-container">
+                <div class="section-header">
+                    <h2 class="section-title">About Me</h2>
+                    <p class="section-subtitle">Learn more about my background, skills, and what drives me as a developer</p>
+                </div>
+                <div class="about-content">
+                    <div class="about-text">
+                        <p>I'm a passionate web developer with over 5 years of experience in building modern web applications. I specialize in creating responsive, user-friendly interfaces that deliver exceptional user experiences.</p>
+                        <p>My journey in web development started with a curiosity about how websites work, and it has evolved into a career focused on React and its ecosystem. I enjoy tackling complex problems and turning ideas into reality through code.</p>
+                        <p>When I'm not coding, you can find me exploring new technologies, contributing to open-source projects, or sharing my knowledge through technical writing.</p>
+                        <div class="about-info">
+                            <div class="info-item">
+                                <div class="info-icon">
+                                    <i class="fas fa-briefcase"></i>
+                                </div>
+                                <div class="info-text">
+                                    <h4>Experience</h4>
+                                    <p>5+ Years</p>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-icon">
+                                    <i class="fas fa-project-diagram"></i>
+                                </div>
+                                <div class="info-text">
+                                    <h4>Projects</h4>
+                                    <p>50+ Completed</p>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="info-text">
+                                    <h4>Clients</h4>
+                                    <p>30+ Happy</p>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-icon">
+                                    <i class="fas fa-award"></i>
+                                </div>
+                                <div class="info-text">
+                                    <h4>Awards</h4>
+                                    <p>5 Won</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="about-image">
+                        <div class="about-image-container">
+                            <img id="aboutImage" src="https://picsum.photos/seed/about/600/500.jpg" alt="About Me">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills Section -->
+        <section class="skills" id="skills">
+            <div class="section-container">
+                <div class="section-header">
+                    <h2 class="section-title">My Skills</h2>
+                    <p class="section-subtitle">Technologies and tools I work with</p>
+                </div>
+                <div class="skills-grid">
+                    <div class="skill-card">
+                        <div class="skill-icon">
+                            <i class="fab fa-react"></i>
+                        </div>
+                        <h3 class="skill-title">Frontend Development</h3>
+                        <p class="skill-description">Creating responsive and interactive user interfaces with modern JavaScript frameworks</p>
+                        <div class="skill-tags">
+                            <span class="skill-tag">React</span>
+                            <span class="skill-tag">Redux</span>
+                            <span class="skill-tag">TypeScript</span>
+                            <span class="skill-tag">Next.js</span>
+                        </div>
+                    </div>
+                    <div class="skill-card">
+                        <div class="skill-icon">
+                            <i class="fas fa-server"></i>
+                        </div>
+                        <h3 class="skill-title">Backend Development</h3>
+                        <p class="skill-description">Building robust server-side applications and RESTful APIs</p>
+                        <div class="skill-tags">
+                            <span class="skill-tag">Node.js</span>
+                            <span class="skill-tag">Express</span>
+                            <span class="skill-tag">MongoDB</span>
+                            <span class="skill-tag">GraphQL</span>
+                        </div>
+                    </div>
+                    <div class="skill-card">
+                        <div class="skill-icon">
+                            <i class="fas fa-paint-brush"></i>
+                        </div>
+                        <h3 class="skill-title">UI/UX Design</h3>
+                        <p class="skill-description">Creating beautiful and intuitive user interfaces with attention to detail</p>
+                        <div class="skill-tags">
+                            <span class="skill-tag">Figma</span>
+                            <span class="skill-tag">Adobe XD</span>
+                            <span class="skill-tag">Tailwind CSS</span>
+                            <span class="skill-tag">Material UI</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section class="projects" id="projects">
+            <div class="section-container">
+                <div class="section-header">
+                    <h2 class="section-title">My Projects</h2>
+                    <p class="section-subtitle">Some of my recent work</p>
+                </div>
+                <div class="project-filters">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="web">Web Apps</button>
+                    <button class="filter-btn" data-filter="mobile">Mobile</button>
+                    <button class="filter-btn" data-filter="design">UI/UX</button>
+                </div>
+                <div class="projects-grid">
+                    <div class="project-card" data-category="web">
+                        <div class="project-image">
+                            <img src="https://picsum.photos/seed/project1/600/400.jpg" alt="E-commerce Platform">
+                        </div>
+                        <div class="project-content">
+                            <h3 class="project-title">E-commerce Platform</h3>
+                            <p class="project-description">A full-stack e-commerce solution with payment integration and inventory management</p>
+                            <div class="project-tech">
+                                <span class="tech-tag">React</span>
+                                <span class="tech-tag">Node.js</span>
+                                <span class="tech-tag">MongoDB</span>
+                            </div>
+                            <div class="project-links">
+                                <a href="#" class="project-link">Live Demo <i class="fas fa-external-link-alt"></i></a>
+                                <a href="#" class="project-link">GitHub <i class="fab fa-github"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="project-card" data-category="mobile">
+                        <div class="project-image">
+                            <img src="https://picsum.photos/seed/project2/600/400.jpg" alt="Travel App">
+                        </div>
+                        <div class="project-content">
+                            <h3 class="project-title">Travel Booking App</h3>
+                            <p class="project-description">Mobile-first travel booking application with real-time flight tracking</p>
+                            <div class="project-tech">
+                                <span class="tech-tag">React Native</span>
+                                <span class="tech-tag">Redux</span>
+                                <span class="tech-tag">Firebase</span>
+                            </div>
+                            <div class="project-links">
+                                <a href="#" class="project-link">Live Demo <i class="fas fa-external-link-alt"></i></a>
+                                <a href="#" class="project-link">GitHub <i class="fab fa-github"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="project-card" data-category="design">
+                        <div class="project-image">
+                            <img src="https://picsum.photos/seed/project3/600/400.jpg" alt="Dashboard UI">
+                        </div>
+                        <div class="project-content">
+                            <h3 class="project-title">Analytics Dashboard</h3>
+                            <p class="project-description">Interactive dashboard for visualizing complex data sets</p>
+                            <div class="project-tech">
+                                <span class="tech-tag">React</span>
+                                <span class="tech-tag">D3.js</span>
+                                <span class="tech-tag">Material UI</span>
+                            </div>
+                            <div class="project-links">
+                                <a href="#" class="project-link">Live Demo <i class="fas fa-external-link-alt"></i></a>
+                                <a href="#" class="project-link">GitHub <i class="fab fa-github"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section class="contact" id="contact">
+            <div class="section-container">
+                <div class="section-header">
+                    <h2 class="section-title">Get In Touch</h2>
+                    <p class="section-subtitle">Feel free to contact me for any project or collaboration</p>
+                </div>
+                <div class="contact-content">
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="contact-text">
+                                <h4>Location</h4>
+                                <p>San Francisco, CA</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="contact-text">
+                                <h4>Email</h4>
+                                <p id="contactEmail">hello@johndoe.dev</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div class="contact-text">
+                                <h4>Phone</h4>
+                                <p>+1 (123) 456-7890</p>
+                            </div>
+                        </div>
+                    </div>
+                    <form class="contact-form" id="contactForm">
+                        <div class="form-group">
+                            <label class="form-label" for="name">Name</label>
+                            <input type="text" id="name" class="form-input" placeholder="Your Name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="email">Email</label>
+                            <input type="email" id="email" class="form-input" placeholder="Your Email" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="subject">Subject</label>
+                            <input type="text" id="subject" class="form-input" placeholder="Subject" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="message">Message</label>
+                            <textarea id="message" class="form-textarea" placeholder="Your Message" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <span id="contactBtnText">Send Message</span>
+                            <div class="spinner" id="contactSpinner" style="display: none;"></div>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h4>About Me</h4>
+                    <p>A passionate React developer creating beautiful and functional web applications.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h4>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#skills">Skills</a></li>
+                        <li><a href="#projects">Projects</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Services</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Web Development</a></li>
+                        <li><a href="#">UI/UX Design</a></li>
+                        <li><a href="#">Mobile Apps</a></li>
+                        <li><a href="#">Consulting</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Resources</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Blog</a></li>
+                        <li><a href="#">Tutorials</a></li>
+                        <li><a href="#">Resources</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 John Doe. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <div class="notification-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <div class="notification-content">
+            <h4 id="notificationTitle">Success</h4>
+            <p id="notificationMessage">Operation completed successfully</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is already logged in
+            const userData = JSON.parse(localStorage.getItem('user'));
+            if (userData) {
+                showPortfolio();
+                updateUserProfile(userData);
+            }
+
+            // Profile photo upload functionality
+            const profilePhotoInput = document.getElementById('profilePhotoInput');
+            const profilePhotoPreview = document.getElementById('profilePhotoPreview');
+            const profilePhotoUploadBtn = document.getElementById('profilePhotoUploadBtn');
+            let uploadedProfilePhoto = null;
+
+            profilePhotoUploadBtn.addEventListener('click', function() {
+                profilePhotoInput.click();
+            });
+
+            profilePhotoInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        uploadedProfilePhoto = e.target.result;
+                        profilePhotoPreview.innerHTML = `<img src="${uploadedProfilePhoto}" alt="Profile Photo">`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Auth tab switching
+            const loginTab = document.getElementById('loginTab');
+            const signupTab = document.getElementById('signupTab');
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const showSignupLink = document.getElementById('showSignup');
+            const showLoginLink = document.getElementById('showLogin');
+            const loginFooter = document.getElementById('loginFooter');
+            const signupFooter = document.getElementById('signupFooter');
+
+            loginTab.addEventListener('click', function() {
+                loginTab.classList.add('active');
+                signupTab.classList.remove('active');
+                loginForm.style.display = 'block';
+                signupForm.style.display = 'none';
+                loginFooter.style.display = 'block';
+                signupFooter.style.display = 'none';
+            });
+
+            signupTab.addEventListener('click', function() {
+                signupTab.classList.add('active');
+                loginTab.classList.remove('active');
+                signupForm.style.display = 'block';
+                loginForm.style.display = 'none';
+                signupFooter.style.display = 'block';
+                loginFooter.style.display = 'none';
+            });
+
+            showSignupLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                signupTab.click();
+            });
+
+            showLoginLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                loginTab.click();
+            });
+
+            // Toggle password visibility for login
+            const toggleLoginPassword = document.getElementById('toggleLoginPassword');
+            const loginPassword = document.getElementById('loginPassword');
+
+            toggleLoginPassword.addEventListener('click', function() {
+                const type = loginPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+                loginPassword.setAttribute('type', type);
+                this.classList.toggle('fa-eye');
+                this.classList.toggle('fa-eye-slash');
+            });
+
+            // Toggle password visibility for signup
+            const toggleSignupPassword = document.getElementById('toggleSignupPassword');
+            const signupPassword = document.getElementById('signupPassword');
+
+            toggleSignupPassword.addEventListener('click', function() {
+                const type = signupPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+                signupPassword.setAttribute('type', type);
+                this.classList.toggle('fa-eye');
+                this.classList.toggle('fa-eye-slash');
+            });
+
+            // Toggle password visibility for confirm password
+            const toggleConfirmPassword = document.getElementById('toggleConfirmPassword');
+            const signupConfirmPassword = document.getElementById('signupConfirmPassword');
+
+            toggleConfirmPassword.addEventListener('click', function() {
+                const type = signupConfirmPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+                signupConfirmPassword.setAttribute('type', type);
+                this.classList.toggle('fa-eye');
+                this.classList.toggle('fa-eye-slash');
+            });
+
+            // Password strength checker
+            signupPassword.addEventListener('input', function() {
+                const password = this.value;
+                const passwordStrengthMeter = document.getElementById('passwordStrengthMeter');
+                const passwordStrengthText = document.getElementById('passwordStrengthText');
+                
+                // Reset classes
+                passwordStrengthMeter.className = 'password-strength-meter';
+                
+                if (password.length === 0) {
+                    passwordStrengthText.textContent = 'Password strength';
+                    return;
+                }
+                
+                // Check password strength
+                let strength = 0;
+                
+                // Length check
+                if (password.length >= 8) strength++;
+                if (password.length >= 12) strength++;
+                
+                // Character variety checks
+                if (/[a-z]/.test(password)) strength++; // lowercase
+                if (/[A-Z]/.test(password)) strength++; // uppercase
+                if (/[0-9]/.test(password)) strength++; // numbers
+                if (/[^a-zA-Z0-9]/.test(password)) strength++; // special characters
+                
+                // Update UI based on strength
+                if (strength <= 2) {
+                    passwordStrengthMeter.classList.add('weak');
+                    passwordStrengthText.textContent = 'Weak password';
+                } else if (strength <= 4) {
+                    passwordStrengthMeter.classList.add('medium');
+                    passwordStrengthText.textContent = 'Medium strength';
+                } else {
+                    passwordStrengthMeter.classList.add('strong');
+                    passwordStrengthText.textContent = 'Strong password';
+                }
+            });
+
+            // Form validation functions
+            function validateEmail(email) {
+                const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(email);
+            }
+
+            function validatePassword(password) {
+                return password.length >= 8;
+            }
+
+            function validateName(name) {
+                return name.trim().length >= 2;
+            }
+
+            // Handle login form submission
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                const loginBtnText = document.getElementById('loginBtnText');
+                const loginSpinner = document.getElementById('loginSpinner');
+                
+                // Reset error states
+                document.getElementById('loginEmail').classList.remove('error');
+                document.getElementById('loginPassword').classList.remove('error');
+                document.getElementById('loginEmailError').classList.remove('show');
+                document.getElementById('loginPasswordError').classList.remove('show');
+                
+                // Validate form
+                let isValid = true;
+                
+                if (!validateEmail(email)) {
+                    document.getElementById('loginEmail').classList.add('error');
+                    document.getElementById('loginEmailError').classList.add('show');
+                    isValid = false;
+                }
+                
+                if (!validatePassword(password)) {
+                    document.getElementById('loginPassword').classList.add('error');
+                    document.getElementById('loginPasswordError').classList.add('show');
+                    isValid = false;
+                }
+                
+                if (!isValid) return;
+                
+                // Show loading state
+                loginBtnText.style.display = 'none';
+                loginSpinner.style.display = 'inline-block';
+                
+                // Simulate authentication process
+                setTimeout(() => {
+                    // Store user data in localStorage
+                    const userData = {
+                        email: email,
+                        name: email.split('@')[0],
+                        profilePhoto: 'https://picsum.photos/seed/' + email + '/200/200.jpg',
+                        loginTime: new Date().toISOString()
+                    };
+                    localStorage.setItem('user', JSON.stringify(userData));
+                    
+                    // Hide loading state
+                    loginBtnText.style.display = 'inline';
+                    loginSpinner.style.display = 'none';
+                    
+                    // Show success screen
+                    showSuccessScreen();
+                }, 1500);
+            });
+
+            // Handle signup form submission
+            signupForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('signupName').value;
+                const email = document.getElementById('signupEmail').value;
+                const password = document.getElementById('signupPassword').value;
+                const confirmPassword = document.getElementById('signupConfirmPassword').value;
+                const agreeToTerms = document.getElementById('agreeToTerms').checked;
+                const signupBtnText = document.getElementById('signupBtnText');
+                const signupSpinner = document.getElementById('signupSpinner');
+                
+                // Reset error states
+                document.getElementById('signupName').classList.remove('error');
+                document.getElementById('signupEmail').classList.remove('error');
+                document.getElementById('signupPassword').classList.remove('error');
+                document.getElementById('signupConfirmPassword').classList.remove('error');
+                document.getElementById('signupNameError').classList.remove('show');
+                document.getElementById('signupEmailError').classList.remove('show');
+                document.getElementById('signupPasswordError').classList.remove('show');
+                document.getElementById('signupConfirmPasswordError').classList.remove('show');
+                
+                // Validate form
+                let isValid = true;
+                
+                if (!validateName(name)) {
+                    document.getElementById('signupName').classList.add('error');
+                    document.getElementById('signupNameError').classList.add('show');
+                    isValid = false;
+                }
+                
+                if (!validateEmail(email)) {
+                    document.getElementById('signupEmail').classList.add('error');
+                    document.getElementById('signupEmailError').classList.add('show');
+                    isValid = false;
+                }
+                
+                if (!validatePassword(password)) {
+                    document.getElementById('signupPassword').classList.add('error');
+                    document.getElementById('signupPasswordError').classList.add('show');
+                    isValid = false;
+                }
+                
+                if (password !== confirmPassword) {
+                    document.getElementById('signupConfirmPassword').classList.add('error');
+                    document.getElementById('signupConfirmPasswordError').classList.add('show');
+                    isValid = false;
+                }
+                
+                if (!agreeToTerms) {
+                    showNotification('Terms Required', 'You must agree to Terms of Service and Privacy Policy', 'error');
+                    isValid = false;
+                }
+                
+                if (!isValid) return;
+                
+                // Show loading state
+                signupBtnText.style.display = 'none';
+                signupSpinner.style.display = 'inline-block';
+                
+                // Simulate registration process
+                setTimeout(() => {
+                    // Store user data in localStorage
+                    const userData = {
+                        name: name,
+                        email: email,
+                        profilePhoto: uploadedProfilePhoto || 'https://picsum.photos/seed/' + email + '/200/200.jpg',
+                        loginTime: new Date().toISOString()
+                    };
+                    localStorage.setItem('user', JSON.stringify(userData));
+                    
+                    // Hide loading state
+                    signupBtnText.style.display = 'inline';
+                    signupSpinner.style.display = 'none';
+                    
+                    // Show success screen
+                    showSuccessScreen();
+                }, 1500);
+            });
+
+            // Handle social login
+            document.getElementById('googleLogin').addEventListener('click', function() {
+                const userData = {
+                    email: 'user@gmail.com',
+                    name: 'Google User',
+                    profilePhoto: 'https://picsum.photos/seed/google-user/200/200.jpg',
+                    loginTime: new Date().toISOString()
+                };
+                localStorage.setItem('user', JSON.stringify(userData));
+                
+                showSuccessScreen();
+            });
+
+            document.getElementById('githubLogin').addEventListener('click', function() {
+                const userData = {
+                    email: 'user@github.com',
+                    name: 'GitHub User',
+                    profilePhoto: 'https://picsum.photos/seed/github-user/200/200.jpg',
+                    loginTime: new Date().toISOString()
+                };
+                localStorage.setItem('user', JSON.stringify(userData));
+                
+                showSuccessScreen();
+            });
+
+            // User profile dropdown
+            const userProfile = document.getElementById('userProfile');
+            const userDropdown = document.getElementById('userDropdown');
+            
+            userProfile.addEventListener('click', function(e) {
+                e.stopPropagation();
+                userDropdown.classList.toggle('show');
+            });
+            
+            document.addEventListener('click', function() {
+                userDropdown.classList.remove('show');
+            });
+            
+            // Logout functionality
+            document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                localStorage.removeItem('user');
+                location.reload();
+            });
+
+            // View/Edit Profile
+            document.getElementById('viewProfile').addEventListener('click', function(e) {
+                e.preventDefault();
+                showNotification('Profile', 'Viewing your profile', 'success');
+            });
+            
+            document.getElementById('editProfileBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                openEditProfileModal();
+            });
+            
+            document.getElementById('settings').addEventListener('click', function(e) {
+                e.preventDefault();
+                showNotification('Settings', 'Opening settings', 'success');
+            });
+
+            // Navbar toggle for mobile
+            const navbarToggle = document.getElementById('navbarToggle');
+            const navbarMenu = document.getElementById('navbarMenu');
+
+            navbarToggle.addEventListener('click', function() {
+                navbarMenu.classList.toggle('active');
+            });
+
+            // Project filters
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const projectCards = document.querySelectorAll('.project-card');
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Update active button
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Filter projects
+                    const filter = this.getAttribute('data-filter');
+                    projectCards.forEach(card => {
+                        if (filter === 'all' || card.getAttribute('data-category') === filter) {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            });
+
+            // Contact form submission
+            const contactForm = document.getElementById('contactForm');
+            
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const contactBtnText = document.getElementById('contactBtnText');
+                const contactSpinner = document.getElementById('contactSpinner');
+                
+                // Show loading state
+                contactBtnText.style.display = 'none';
+                contactSpinner.style.display = 'inline-block';
+                
+                // Simulate form submission
+                setTimeout(() => {
+                    // Hide loading state
+                    contactBtnText.style.display = 'inline';
+                    contactSpinner.style.display = 'none';
+                    
+                    // Show success notification
+                    showNotification('Message Sent', 'Thank you for reaching out! I\'ll get back to you soon.');
+                    
+                    // Reset form
+                    contactForm.reset();
+                }, 1500);
+            });
+
+            // Smooth scrolling for navigation links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                        
+                        // Close mobile menu if open
+                        navbarMenu.classList.remove('active');
+                    }
+                });
+            });
+
+            // Edit Profile Modal
+            const editProfileModal = document.getElementById('editProfileModal');
+            const closeEditProfile = document.getElementById('closeEditProfile');
+            const editProfilePhotoInput = document.getElementById('editProfilePhotoInput');
+            const editProfilePhotoPreview = document.getElementById('editProfilePhotoPreview');
+            const editProfilePhotoUploadBtn = document.getElementById('editProfilePhotoUploadBtn');
+            const editProfileForm = document.getElementById('editProfileForm');
+            const saveEditProfile = document.getElementById('saveEditProfile');
+            const cancelEditProfile = document.getElementById('cancelEditProfile');
+            
+            closeEditProfile.addEventListener('click', function() {
+                closeEditProfileModal();
+            });
+            
+            editProfilePhotoUploadBtn.addEventListener('click', function() {
+                editProfilePhotoInput.click();
+            });
+            
+            editProfilePhotoInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        uploadedProfilePhoto = e.target.result;
+                        editProfilePhotoPreview.innerHTML = `<img src="${uploadedProfilePhoto}" alt="Profile Photo">`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            editProfileForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('editProfileName').value;
+                const email = document.getElementById('editProfileEmail').value;
+                const bio = document.getElementById('editProfileBio').value;
+                const password = document.getElementById('editProfilePassword').value;
+                
+                // Update user data in localStorage
+                const userData = JSON.parse(localStorage.getItem('user'));
+                userData.name = name;
+                userData.email = email;
+                userData.bio = bio;
+                if (password) userData.password = password;
+                if (uploadedProfilePhoto) userData.profilePhoto = uploadedProfilePhoto;
+                
+                localStorage.setItem('user', JSON.stringify(userData));
+                
+                // Update UI
+                updateUserProfile(userData);
+                closeEditProfileModal();
+                
+                showNotification('Profile Updated', 'Your profile has been updated successfully', 'success');
+            });
+            
+            cancelEditProfile.addEventListener('click', function() {
+                closeEditProfileModal();
+            });
+        });
+
+        // Helper functions
+        function showSuccessScreen() {
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('successSection').style.display = 'flex';
+            
+            // After progress bar completes, show portfolio
+            setTimeout(() => {
+                showPortfolio();
+            }, 3500);
+        }
+
+        function showPortfolio() {
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('successSection').style.display = 'none';
+            document.getElementById('portfolioSection').style.display = 'block';
+            
+            // Load user data
+            const userData = JSON.parse(localStorage.getItem('user'));
+            if (userData) {
+                updateUserProfile(userData);
+            }
+        }
+
+        function updateUserProfile(userData) {
+            // Update user avatar in navbar
+            const userAvatar = document.getElementById('userAvatar');
+            userAvatar.innerHTML = `<img src="${userData.profilePhoto}" alt="User Avatar">`;
+            
+            // Update user name in hero section
+            const heroUserName = document.getElementById('heroUserName');
+            heroUserName.textContent = userData.name;
+            
+            // Update contact email
+            const contactEmail = document.getElementById('contactEmail');
+            contactEmail.textContent = userData.email;
+            
+            // Update hero image with user's profile photo
+            const heroImage = document.getElementById('heroImage');
+            heroImage.src = userData.profilePhoto;
+            
+            // Update about image with user's profile photo
+            const aboutImage = document.getElementById('aboutImage');
+            aboutImage.src = userData.profilePhoto;
+        }
+
+        function openEditProfileModal() {
+            // Load current user data into the edit form
+            const userData = JSON.parse(localStorage.getItem('user'));
+            
+            document.getElementById('editProfileName').value = userData.name || '';
+            document.getElementById('editProfileEmail').value = userData.email || '';
+            document.getElementById('editProfileBio').value = userData.bio || '';
+            document.getElementById('editProfilePhotoPreview').innerHTML = userData.profilePhoto ? 
+                `<img src="${userData.profilePhoto}" alt="Profile Photo">` : 
+                '<i class="fas fa-user"></i>';
+            
+            // Show modal
+            editProfileModal.classList.add('show');
+        }
+
+        function closeEditProfileModal() {
+            editProfileModal.classList.remove('show');
+        }
+
+        function showNotification(title, message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const notificationTitle = document.getElementById('notificationTitle');
+            const notificationMessage = document.getElementById('notificationMessage');
+            const notificationIcon = notification.querySelector('.notification-icon i');
+            
+            // Set content
+            notificationTitle.textContent = title;
+            notificationMessage.textContent = message;
+            
+            // Set icon and class based on type
+            notification.className = 'notification ' + type;
+            if (type === 'success') {
+                notificationIcon.className = 'fas fa-check';
+            } else if (type === 'error') {
+                notificationIcon.className = 'fas fa-exclamation';
+            }
+            
+            // Show notification
+            notification.classList.add('show');
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
